@@ -1,0 +1,15 @@
+{
+	"name": "mmm-meteoswiss",
+	"version": "1.0.0",
+	"description": "MagicMirror² module showing MeteoSwiss weather and official hazard warnings, with a web configuration page",
+	"keywords": ["MagicMirror", "MeteoSwiss", "weather", "Switzerland", "warnings"],
+	"license": "MIT",
+	"main": "MMM-MeteoSwiss.js",
+	"private": true,
+	"scripts": {
+		"test": "node --test"
+	},
+	"engines": {
+		"node": ">=20"
+	}
+}

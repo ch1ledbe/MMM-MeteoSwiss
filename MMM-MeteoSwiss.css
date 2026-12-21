@@ -1,0 +1,128 @@
+.MMM-MeteoSwiss .weathericon,
+.MMM-MeteoSwiss .fa-home {
+  font-size: 75%;
+}
+
+.MMM-MeteoSwiss .type-temp {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.region.right .MMM-MeteoSwiss .type-temp {
+  justify-content: flex-end;
+}
+
+.region.center .MMM-MeteoSwiss .type-temp,
+.region.middle .MMM-MeteoSwiss .type-temp {
+  justify-content: center;
+}
+
+.MMM-MeteoSwiss .ms-indoor span {
+  display: block;
+  text-align: left;
+}
+
+.MMM-MeteoSwiss .ms-message {
+  max-width: 320px;
+}
+
+.MMM-MeteoSwiss .ms-table {
+  width: auto;
+  border-collapse: collapse;
+}
+
+/* Forecast below the current weather */
+.MMM-MeteoSwiss .feelslike + .ms-table,
+.MMM-MeteoSwiss .type-temp + .ms-table,
+.MMM-MeteoSwiss .ms-humidity-below + .ms-table {
+  margin-top: 14px;
+}
+
+.region.right .MMM-MeteoSwiss .ms-table {
+  margin-left: auto;
+}
+
+.MMM-MeteoSwiss .ms-table td {
+  padding: 0 0 0 25px;
+  white-space: nowrap;
+}
+
+.MMM-MeteoSwiss .ms-table .day {
+  padding-left: 0;
+  text-align: left;
+}
+
+.MMM-MeteoSwiss .ms-table .weather-icon {
+  text-align: center;
+}
+
+.MMM-MeteoSwiss .colored .min-temp {
+  color: #bcddff;
+}
+
+.MMM-MeteoSwiss .colored .max-temp {
+  color: #ff8e99;
+}
+
+/* Hazard warnings, in the colours of the official danger levels */
+.MMM-MeteoSwiss .ms-warning {
+  --level-color: #8fd16a;
+
+  display: flex;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: 100%;
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 4px solid var(--level-color);
+  text-align: left;
+}
+
+.region.right .MMM-MeteoSwiss .ms-warning {
+  margin-left: auto;
+}
+
+.region.center .MMM-MeteoSwiss .ms-warning,
+.region.middle .MMM-MeteoSwiss .ms-warning {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.MMM-MeteoSwiss .ms-level-2 {
+  --level-color: #ffe600;
+}
+
+.MMM-MeteoSwiss .ms-level-3 {
+  --level-color: #ff9a1f;
+}
+
+.MMM-MeteoSwiss .ms-level-4 {
+  --level-color: #ff3b30;
+}
+
+/* The official dark red would vanish on a black mirror, so level 5 is a brighter tone. */
+.MMM-MeteoSwiss .ms-level-5 {
+  --level-color: #e5007d;
+}
+
+.MMM-MeteoSwiss .ms-warning-icon {
+  flex: 0 0 34px;
+  margin-top: 4px;
+  color: var(--level-color);
+  font-size: 26px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.MMM-MeteoSwiss .ms-warning-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.MMM-MeteoSwiss .ms-note {
+  margin-top: 10px;
+}

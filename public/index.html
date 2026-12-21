@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<title>MMM-MeteoSwiss</title>
+	<link rel="icon" href="data:,">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<header class="top">
+		<h1 data-text="title">MMM-MeteoSwiss</h1>
+		<select id="page-language"></select>
+	</header>
+
+	<nav id="instances" hidden></nav>
+	<p id="problem" class="problem" role="alert" hidden></p>
+
+	<form id="form" novalidate hidden>
+		<section id="place" class="place">
+			<label for="place-search" data-text="group.location"></label>
+			<div class="combo">
+				<input id="place-search" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="place-list" aria-autocomplete="list">
+				<ul id="place-list" role="listbox" hidden></ul>
+			</div>
+			<div id="summary" class="summary" aria-live="polite"></div>
+			<div id="fields-location" class="fields"></div>
+		</section>
+
+		<fieldset data-group="display"><legend data-text="group.display"></legend><div id="fields-display" class="fields"></div></fieldset>
+		<fieldset data-group="warnings"><legend data-text="group.warnings"></legend><div id="fields-warnings" class="fields"></div></fieldset>
+		<fieldset data-group="units"><legend data-text="group.units"></legend><div id="fields-units" class="fields"></div></fieldset>
+		<details data-group="advanced">
+			<summary data-text="group.advanced"></summary>
+			<div id="fields-advanced" class="fields"></div>
+			<button type="button" id="reset" class="plain" data-text="reset"></button>
+		</details>
+
+		<footer class="bar">
+			<p id="status" role="status"></p>
+			<button type="button" id="discard" class="plain" data-text="discard" hidden></button>
+			<button type="submit" id="save" data-text="save"></button>
+		</footer>
+	</form>
+
+	<script src="app.js"></script>
+</body>
+</html>

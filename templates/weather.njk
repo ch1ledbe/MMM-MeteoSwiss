@@ -1,0 +1,113 @@
+{% macro humidity() %}
+  {% if current.humidity !== null %}
+    <span class="humidity">{{ current.humidity }}<sup>&nbsp;<i class="wi wi-humidity"></i></sup></span>
+  {% endif %}
+{% endmacro %}
+{% macro icon(name) %}
+  {% if name %}<span class="wi weathericon wi-{{ name }}"></span>{% endif %}
+{% endmacro %}
+{% if loading %}
+  <div class="dimmed light small">{{ loading }}</div>
+{% elif error %}
+  <div class="light small ms-message">{{ error }}</div>
+  <div class="dimmed light xsmall">{{ setupUrl }}</div>
+{% else %}
+  {% if current %}
+    {% if not config.onlyTemp %}
+      <div class="normal medium">
+        {% if current.wind !== null %}
+          <span class="wi wi-strong-wind dimmed"></span>
+          <span>
+            {{ current.wind }}
+            {% if config.showWindDirection and current.direction %}
+              <sup>
+                {% if config.showWindDirectionAsArrow %}
+                  <i class="fas fa-long-arrow-alt-down" style="transform:rotate({{ current.direction.degrees }}deg)"></i>
+                {% else %}
+                  {{ current.direction.name }}
+                {% endif %}
+                &nbsp;
+              </sup>
+            {% endif %}
+          </span>
+        {% endif %}
+        {% if config.showHumidity === "wind" %}{{ humidity() }}{% endif %}
+        {% if current.sun %}
+          <span class="wi dimmed wi-{{ current.sun.icon }}"></span>
+          <span>{{ current.sun.time }}</span>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="large type-temp">
+      {% if current.indoorTemperature or current.indoorHumidity %}
+        <span class="medium fas fa-home"></span>
+        <span class="ms-indoor small">
+          <span>{{ current.indoorTemperature }}</span>
+          <span>{{ current.indoorHumidity }}</span>
+        </span>
+      {% endif %}
+      {% if current.icon %}<span class="light">{{ icon(current.icon) }}</span>{% endif %}
+      <span class="light bright">{{ current.temperature }}</span>
+      {% if config.showHumidity === "temp" %}<span class="medium bright">{{ humidity() }}</span>{% endif %}
+    </div>
+    {% if not config.onlyTemp %}
+      <div class="normal medium feelslike">
+        {% if config.showFeelsLike and current.feelsLike %}
+          <div class="dimmed">{% if config.showHumidity === "feelslike" %}{{ humidity() }}{% endif %} {{ current.feelsLike }}</div>
+        {% endif %}
+        {% if config.showPrecipitationAmount and current.precipitation %}
+          <div class="dimmed">{{ labels.precipitation }} {{ current.precipitation }}</div>
+        {% endif %}
+        {% if config.showPrecipitationProbability and current.probability %}
+          <div class="dimmed">{{ labels.probability }} {{ current.probability }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if config.showHumidity === "below" %}<div class="medium dimmed ms-humidity-below">{{ humidity() }}</div>{% endif %}
+  {% endif %}
+
+  {% if forecast %}
+    <table class="{{ config.tableClass }} ms-table">
+      {% for day in forecast %}
+        <tr class="{{ 'colored' if config.colored }}" style="opacity: {{ day.opacity }}">
+          <td class="day">{{ day.label }}</td>
+          <td class="bright weather-icon">{{ icon(day.icon) }}</td>
+          <td class="align-right min-temp">{{ day.min }}</td>
+          <td class="align-right bright max-temp">{{ day.max }}</td>
+          {% if config.showPrecipitationAmount %}<td class="align-right bright">{{ day.precipitation }}</td>{% endif %}
+          {% if config.showPrecipitationProbability %}<td class="align-right bright">{{ day.probability }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  {% if hourly %}
+    <table class="{{ config.tableClass }} ms-table">
+      {% for hour in hourly %}
+        <tr style="opacity: {{ hour.opacity }}">
+          <td class="day">{{ hour.label }}</td>
+          <td class="bright weather-icon">{{ icon(hour.icon) }}</td>
+          <td class="align-right bright">{{ hour.temperature }}</td>
+          {% if config.showPrecipitationAmount %}<td class="align-right bright">{{ '' if hour.dry else hour.precipitation }}</td>{% endif %}
+          {% if config.showPrecipitationProbability %}<td class="align-right bright">{{ '' if hour.dry else hour.probability }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  {% if warnings %}
+    {% for warning in warnings.list %}
+      <div class="ms-warning ms-level-{{ warning.level }}">
+        <span class="ms-warning-icon {{ warning.icon }}"></span>
+        <div>
+          <div class="small bright">{{ warning.title }}</div>
+          <div class="xsmall normal">{{ warning.danger }}</div>
+          <div class="xsmall dimmed">{% if warning.outlook %}{{ warning.outlook }}{% if warning.period %} · {% endif %}{% endif %}{{ warning.period }}</div>
+          {% if warning.text %}<div class="xsmall light ms-warning-text">{{ warning.text }}</div>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    {% if warnings.more %}<div class="xsmall dimmed ms-note">{{ warnings.more }}</div>{% endif %}
+    {% if warnings.empty %}<div class="xsmall dimmed ms-note">{{ warnings.empty }}</div>{% endif %}
+  {% endif %}
+{% endif %}

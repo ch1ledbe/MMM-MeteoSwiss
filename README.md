@@ -7,6 +7,10 @@ A [MagicMirror²](https://magicmirror.builders) module with weather and official
 - Has a web page for all settings. Changes appear on the mirror at once, without a restart
 - Speaks German, French, Italian and English, on the mirror and on the web page
 
+| Current weather, forecast and warnings | Hourly forecast |
+| --- | --- |
+| <img src="screenshots/mirror-combined.png" width="340" alt="Mirror showing current weather, a five-day forecast and an avalanche warning for Zermatt"> | <img src="screenshots/mirror-hourly.png" width="192" alt="Mirror showing the hourly forecast for Zürich"> |
+
 ## Installation
 
 Requires MagicMirror² 2.30 or newer.
@@ -36,6 +40,8 @@ By default MagicMirror only answers on the mirror itself. To open the page from 
 address: "0.0.0.0",
 ipWhitelist: ["127.0.0.1", "::ffff:127.0.0.1", "::1", "192.168.1.0/24"], // your network
 ```
+
+<img src="screenshots/web-page.png" width="600" alt="Web page with the location, its current weather and warnings, and the display settings">
 
 ### Key
 

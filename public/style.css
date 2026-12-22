@@ -142,6 +142,48 @@ button.plain {
   background: var(--surface);
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Sign-in */
+.sign-in {
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.sign-in h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.sign-in label {
+  display: block;
+  font-weight: 600;
+}
+
+.sign-in .hint {
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+#key {
+  width: 100%;
+  padding: 8px 12px;
+}
+
+.sign-in-error {
+  min-height: 1.45em;
+  margin: 8px 0;
+  color: var(--level-4);
+  font-weight: 600;
+}
+
 /* Place: the one setting everybody needs */
 .place {
   margin: 20px 0 8px;

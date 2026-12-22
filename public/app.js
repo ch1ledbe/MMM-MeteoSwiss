@@ -12,11 +12,30 @@ const state = {
 };
 
 const LANGUAGE_NAMES = { de: "Deutsch", fr: "Français", it: "Italiano", en: "English" };
+const KEY_STORE = "mmm-meteoswiss-key";
+const SIGN_IN_ERRORS = ["KEY_REQUIRED", "WRONG_KEY", "LOCKED"];
 
-async function api (path, options) {
-	const response = await fetch(`api${path}`, options);
+// A link of the form .../MMM-MeteoSwiss/#key=... signs in. The part after # never reaches
+// the server, so the key stays out of its logs; it is removed from the address bar at once.
+function takeLinkKey () {
+	const linkKey = new URLSearchParams(location.hash.slice(1)).get("key");
+	if (!linkKey) return false;
+	localStorage.setItem(KEY_STORE, linkKey);
+	history.replaceState(null, "", location.pathname + location.search);
+	return true;
+}
+takeLinkKey();
+
+async function api (path, options = {}) {
+	const key = localStorage.getItem(KEY_STORE);
+	const headers = { ...options.headers, ...key ? { Authorization: `Bearer ${key}` } : {} };
+	const response = await fetch(`api${path}`, { ...options, headers });
 	const body = await response.json();
-	if (!response.ok) throw Object.assign(new Error(body.error), { code: body.error, keys: body.keys });
+	if (!response.ok) {
+		// The key was changed on the mirror while this page was open.
+		if (state.instance && SIGN_IN_ERRORS.includes(body.error)) showSignIn(body.error);
+		throw Object.assign(new Error(body.error), { code: body.error, keys: body.keys });
+	}
 	return body;
 }
 
@@ -53,6 +72,7 @@ function preferredLanguage () {
 const isDirty = () => state.options.some(({ key }) => state.values[key] !== state.instance.config[key]);
 
 function showStatus (message) {
+	if (!state.instance) return; // signed out meanwhile
 	$("status").textContent = message ?? (isDirty() ? text("unsaved") : "");
 	$("save").disabled = !isDirty();
 	$("discard").hidden = !isDirty();
@@ -322,15 +342,64 @@ function showProblem (message) {
 	$("problem").hidden = false;
 }
 
+// --- sign-in ---------------------------------------------------------------
+
+function showSignIn (code) {
+	state.instance = null;
+	$("form").hidden = true;
+	$("instances").hidden = true;
+	$("sign-out").hidden = true;
+	$("sign-in").hidden = false;
+	$("sign-in-error").textContent = code === "KEY_REQUIRED" ? "" : text(code === "LOCKED" ? "locked" : "wrongKey");
+	$("key").value = "";
+	$("key").setAttribute("aria-invalid", String(code !== "KEY_REQUIRED"));
+	$("key").focus();
+}
+
+$("sign-in").addEventListener("submit", (event) => {
+	event.preventDefault();
+	localStorage.setItem(KEY_STORE, $("key").value.trim());
+	load();
+});
+// A link opened while this page is already open does not reload it.
+window.addEventListener("hashchange", () => {
+	if (takeLinkKey() && (!state.instance || !isDirty())) load();
+});
+$("sign-out").addEventListener("click", () => {
+	localStorage.removeItem(KEY_STORE);
+	showSignIn("KEY_REQUIRED");
+});
+
+// --- start -----------------------------------------------------------------
+
+function showProblem (message) {
+	$("problem").textContent = message;
+	$("problem").hidden = false;
+}
+
 async function start () {
+	state.languages = Object.keys(LANGUAGE_NAMES);
+	$("page-language").append(...state.languages.map((lang) => new Option(LANGUAGE_NAMES[lang], lang)));
 	try {
-		Object.assign(state, await api("/state"));
-		$("page-language").append(...state.languages.map((lang) => new Option(LANGUAGE_NAMES[lang], lang)));
 		await setLanguage(preferredLanguage());
 	} catch {
 		showProblem("MagicMirror cannot be reached. Check that it is running, then reload this page.");
 		return;
 	}
+	await load();
+}
+
+async function load () {
+	$("problem").hidden = true;
+	try {
+		Object.assign(state, await api("/state"));
+	} catch (error) {
+		if (SIGN_IN_ERRORS.includes(error.code)) showSignIn(error.code);
+		else showProblem(text("loadFailed"));
+		return;
+	}
+	$("sign-in").hidden = true;
+	$("sign-out").hidden = false;
 	// The station list is optional: without it "nearest station" remains available.
 	state.stations = await api("/stations").catch(() => []);
 	if (!state.instances.length) {

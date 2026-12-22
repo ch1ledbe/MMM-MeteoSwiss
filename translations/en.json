@@ -35,7 +35,9 @@
 		"NOT_CONFIGURED": "Choose a location for MeteoSwiss at:",
 		"LOCATION_NOT_FOUND": "MeteoSwiss does not know this location. Choose another one at:",
 		"NO_CONNECTION": "MeteoSwiss cannot be reached. Trying again every minute.",
-		"SERVICE_ERROR": "MeteoSwiss is not delivering data. Trying again every minute."
+		"SERVICE_ERROR": "MeteoSwiss is not delivering data. Trying again every minute.",
+		"KEY_IN_FILE": "Key: .apikey in the module folder",
+		"KEY_IN_CONFIG": "Key: apiKey in config.js"
 	},
 	"page": {
 		"title": "MeteoSwiss on your mirror",
@@ -63,7 +65,14 @@
 		"noInstances": "MMM-MeteoSwiss is not in config.js yet. Add it to the modules list and restart MagicMirror.",
 		"unit.updateInterval": "minutes",
 		"unit.initialLoadDelay": "seconds",
-		"unit.animationSpeed": "ms"
+		"unit.animationSpeed": "ms",
+		"signInTitle": "Sign in",
+		"keyLabel": "Key",
+		"keyHint": "Shown in the file .apikey in the module folder on the mirror, or set as apiKey in config.js.",
+		"signIn": "Sign in",
+		"signOut": "Sign out",
+		"wrongKey": "Wrong key. Try again.",
+		"locked": "Too many wrong keys. Try again in 10 minutes."
 	},
 	"options": {
 		"location": "Place",

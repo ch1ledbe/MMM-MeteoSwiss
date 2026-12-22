@@ -101,6 +101,7 @@ Module.register("MMM-MeteoSwiss", {
 			this.settings = payload.config;
 			this.texts = payload.translations;
 			this.setupUrl = payload.setupUrl;
+			this.keySource = payload.keySource;
 		} else if (notification === "DATA") {
 			this.weather = payload.data;
 			this.error = payload.error;
@@ -134,7 +135,12 @@ Module.register("MMM-MeteoSwiss", {
 
 	getTemplateData () {
 		if (!this.settings || (!this.weather && !this.error)) return { loading: this.translate("LOADING") };
-		if (!this.weather) return { error: this.texts[this.error] ?? this.texts.SERVICE_ERROR, setupUrl: this.setupUrl };
+		if (!this.weather) return {
+				error: this.texts[this.error] ?? this.texts.SERVICE_ERROR,
+				setupUrl: this.setupUrl,
+				// Where the key is, never the key itself: every browser showing the mirror receives this.
+				keyHint: this.error === "NOT_CONFIGURED" ? this.texts[this.keySource === "config" ? "KEY_IN_CONFIG" : "KEY_IN_FILE"] : ""
+			};
 		return MeteoSwissUtils.viewModel({
 			weather: this.weather,
 			config: this.settings,

@@ -35,7 +35,9 @@
 		"NOT_CONFIGURED": "Choisir un lieu pour MétéoSuisse sur :",
 		"LOCATION_NOT_FOUND": "MétéoSuisse ne connaît pas ce lieu. En choisir un autre sur :",
 		"NO_CONNECTION": "MétéoSuisse est injoignable. Nouvel essai chaque minute.",
-		"SERVICE_ERROR": "MétéoSuisse ne fournit pas de données. Nouvel essai chaque minute."
+		"SERVICE_ERROR": "MétéoSuisse ne fournit pas de données. Nouvel essai chaque minute.",
+		"KEY_IN_FILE": "Clé : .apikey dans le dossier du module",
+		"KEY_IN_CONFIG": "Clé : apiKey dans config.js"
 	},
 	"page": {
 		"title": "MétéoSuisse sur le miroir",
@@ -63,7 +65,14 @@
 		"noInstances": "MMM-MeteoSwiss ne figure pas encore dans config.js. Ajoutez-le à la liste « modules » et redémarrez MagicMirror.",
 		"unit.updateInterval": "minutes",
 		"unit.initialLoadDelay": "secondes",
-		"unit.animationSpeed": "ms"
+		"unit.animationSpeed": "ms",
+		"signInTitle": "Connexion",
+		"keyLabel": "Clé",
+		"keyHint": "Elle figure dans le fichier .apikey du dossier du module sur le miroir, ou comme apiKey dans config.js.",
+		"signIn": "Se connecter",
+		"signOut": "Se déconnecter",
+		"wrongKey": "Clé incorrecte. Veuillez réessayer.",
+		"locked": "Trop de clés incorrectes. Réessayez dans 10 minutes."
 	},
 	"options": {
 		"location": "Lieu",

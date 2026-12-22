@@ -11,11 +11,23 @@
 <body>
 	<header class="top">
 		<h1 data-text="title">MMM-MeteoSwiss</h1>
-		<select id="page-language"></select>
+		<div class="top-actions">
+			<button type="button" id="sign-out" class="plain" data-text="signOut" hidden></button>
+			<select id="page-language"></select>
+		</div>
 	</header>
 
 	<nav id="instances" hidden></nav>
 	<p id="problem" class="problem" role="alert" hidden></p>
+
+	<form id="sign-in" class="sign-in" novalidate hidden>
+		<h2 data-text="signInTitle"></h2>
+		<label for="key" data-text="keyLabel"></label>
+		<p class="hint" id="key-hint" data-text="keyHint"></p>
+		<input id="key" type="password" autocomplete="current-password" spellcheck="false" aria-describedby="key-hint sign-in-error" required>
+		<p id="sign-in-error" class="sign-in-error" role="alert"></p>
+		<button type="submit" data-text="signIn"></button>
+	</form>
 
 	<form id="form" novalidate hidden>
 		<section id="place" class="place">

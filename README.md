@@ -1,6 +1,6 @@
 # MMM-MeteoSwiss
 
-A [MagicMirror²](https://magicmirror.builders) module with weather and official hazard warnings from MeteoSwiss, for any place in Switzerland. It needs no API key.
+A [MagicMirror²](https://magicmirror.builders) module with weather and official hazard warnings from MeteoSwiss, for any place in Switzerland. It needs no MeteoSwiss account or API key.
 
 - Shows the same values, with the same defaults, as MagicMirror's standard `weather` module: current weather, daily forecast, both together, or hourly forecast
 - Shows the hazard warnings for your place (wind, thunderstorms, rain, snow, slippery roads, frost, heat, avalanches, forest fire, floods and more), coloured by danger level
@@ -37,7 +37,30 @@ address: "0.0.0.0",
 ipWhitelist: ["127.0.0.1", "::ffff:127.0.0.1", "::1", "192.168.1.0/24"], // your network
 ```
 
-The page has no password: everybody who can open the mirror in a browser can change these settings. Do not make the mirror reachable from the internet.
+### Key
+
+The page asks for a key before it shows or changes anything. On first start the module creates one and stores it in the hidden file `.apikey` in the module folder, which MagicMirror does not hand out to browsers. MagicMirror's log shows a link that signs you in:
+
+```
+[MMM-MeteoSwiss] Created a key for the web page: http://192.168.1.20:8080/MMM-MeteoSwiss/#key=… (stored in …/.apikey)
+```
+
+Later, read the key in that file, for example with `cat ~/MagicMirror/modules/MMM-MeteoSwiss/.apikey`. The browser remembers it until you choose "Sign out". To change the key, write a new one in the file, or delete the file to have a new one created, and restart MagicMirror. After ten wrong keys, an address is locked out for ten minutes.
+
+You can set the key in `config.js` instead, as `apiKey` in the module's `config`. MagicMirror sends `config.js` to every browser that opens the mirror, so do not write the key there in plain text. Keep it secret (MagicMirror 2.35 or newer; on older versions use `.apikey`), as MagicMirror describes for [variables in config.js](https://docs.magicmirror.builders/configuration/introduction.html#environment-variables-inside-the-configuration-file):
+
+```js
+// config/config.env
+SECRET_METEOSWISS_KEY=a-long-random-text
+
+// config/config.js, at the top level, only needed before MagicMirror 2.38
+hideConfigSecrets: true,
+
+// config/config.js, in the module's config
+apiKey: "${SECRET_METEOSWISS_KEY}"
+```
+
+The key travels unencrypted unless MagicMirror uses HTTPS (`useHttps`), so anybody who can watch your home network could read it. Do not make the mirror reachable from the internet.
 
 Saved values are stored in `settings.json` in the module folder and take precedence over `config.js`. Only values that differ from `config.js` are stored. "Reset to config.js" under "Advanced" removes them.
 

@@ -6,6 +6,7 @@ const path = require("node:path");
 const { OPTIONS, LANGUAGES, defaultsFor, normalize, invalidKeys } = require("../lib/options");
 const { MeteoSwiss, ICONS, iconName, parsePoints, parseMeasurements, findLocation, searchLocations, findStation, parseWeather } = require("../lib/meteoswiss");
 const Settings = require("../lib/settings");
+const { Access, loadKey, MAX_FAILURES, LOCK_TIME } = require("../lib/access");
 const utils = require("../utils");
 
 const HOUR = 3600 * 1000;
@@ -218,4 +219,40 @@ test("settings survive a restart and drop invalid entries", (context) => {
 	assert.deepEqual(settings.get("toString"), {});
 	fs.writeFileSync(file, JSON.stringify({ 1: { location: "8001", type: "nonsense", gone: 1 } }));
 	assert.deepEqual(new Settings(file).get("1"), { location: "8001" });
+});
+
+test("the web page key comes from config.js, or from a file created once", (context) => {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), "meteoswiss-"));
+	context.after(() => fs.rmSync(folder, { recursive: true }));
+	const file = path.join(folder, ".apikey");
+	assert.deepEqual(loadKey(" from-config ", file), { key: "from-config", source: "config", created: false });
+	assert.equal(fs.existsSync(file), false);
+
+	const first = loadKey(undefined, file);
+	assert.equal(first.created, true);
+	assert.match(first.key, /^[\w-]{24}$/);
+	assert.deepEqual(loadKey("", file), { key: first.key, source: "file", created: false });
+	fs.writeFileSync(file, "  my own key \n");
+	assert.equal(loadKey(undefined, file).key, "my own key");
+	assert.notEqual(loadKey(undefined, path.join(folder, "other")).key, first.key);
+});
+
+test("requests need the key, and repeated wrong keys lock an address out", () => {
+	let now = 0;
+	const access = new Access("secret-key", () => now);
+	assert.equal(access.check(undefined, "a"), "missing");
+	assert.equal(access.check("Basic secret-key", "a"), "missing");
+	assert.equal(access.check("Bearer secret-key", "a"), "ok");
+	assert.equal(access.check("apiKey secret-key", "a"), "ok");
+	assert.equal(access.check("Bearer secret-ke", "a"), "wrong");
+
+	for (let i = 1; i < MAX_FAILURES; i += 1) assert.equal(access.check("Bearer guess", "b"), "wrong");
+	assert.equal(access.check("Bearer guess", "b"), "locked");
+	assert.equal(access.check("Bearer secret-key", "b"), "locked", "even the right key waits");
+	assert.equal(access.check("Bearer secret-key", "c"), "ok", "other addresses are not affected");
+	now += LOCK_TIME + 1;
+	assert.equal(access.check("Bearer secret-key", "b"), "ok");
+	for (let i = 1; i < MAX_FAILURES; i += 1) access.check("Bearer guess", "d");
+	assert.equal(access.check("Bearer secret-key", "d"), "ok");
+	assert.equal(access.check("Bearer guess", "d"), "wrong", "a right key clears earlier failures");
 });

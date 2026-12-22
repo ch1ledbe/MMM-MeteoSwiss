@@ -35,7 +35,9 @@
 		"NOT_CONFIGURED": "Ort für MeteoSchweiz wählen unter:",
 		"LOCATION_NOT_FOUND": "MeteoSchweiz kennt diesen Ort nicht. Anderen Ort wählen unter:",
 		"NO_CONNECTION": "MeteoSchweiz ist nicht erreichbar. Neuer Versuch jede Minute.",
-		"SERVICE_ERROR": "MeteoSchweiz liefert keine Daten. Neuer Versuch jede Minute."
+		"SERVICE_ERROR": "MeteoSchweiz liefert keine Daten. Neuer Versuch jede Minute.",
+		"KEY_IN_FILE": "Schlüssel: .apikey im Modulordner",
+		"KEY_IN_CONFIG": "Schlüssel: apiKey in config.js"
 	},
 	"page": {
 		"title": "MeteoSchweiz auf dem Spiegel",
@@ -63,7 +65,14 @@
 		"noInstances": "MMM-MeteoSwiss fehlt noch in config.js. In die Liste «modules» eintragen und MagicMirror neu starten.",
 		"unit.updateInterval": "Minuten",
 		"unit.initialLoadDelay": "Sekunden",
-		"unit.animationSpeed": "ms"
+		"unit.animationSpeed": "ms",
+		"signInTitle": "Anmelden",
+		"keyLabel": "Schlüssel",
+		"keyHint": "Steht in der Datei .apikey im Modulordner auf dem Spiegel, oder als apiKey in config.js.",
+		"signIn": "Anmelden",
+		"signOut": "Abmelden",
+		"wrongKey": "Falscher Schlüssel. Bitte erneut versuchen.",
+		"locked": "Zu viele falsche Schlüssel. In 10 Minuten erneut versuchen."
 	},
 	"options": {
 		"location": "Ort",

@@ -11,6 +11,7 @@
 {% elif error %}
   <div class="light small ms-message">{{ error }}</div>
   <div class="dimmed light xsmall">{{ setupUrl }}</div>
+  {% if keyHint %}<div class="dimmed light xsmall">{{ keyHint }}</div>{% endif %}
 {% else %}
   {% if current %}
     {% if not config.onlyTemp %}

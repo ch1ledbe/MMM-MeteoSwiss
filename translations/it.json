@@ -35,7 +35,9 @@
 		"NOT_CONFIGURED": "Scegliere una località per MeteoSvizzera su:",
 		"LOCATION_NOT_FOUND": "MeteoSvizzera non conosce questa località. Sceglierne un’altra su:",
 		"NO_CONNECTION": "MeteoSvizzera non è raggiungibile. Nuovo tentativo ogni minuto.",
-		"SERVICE_ERROR": "MeteoSvizzera non fornisce dati. Nuovo tentativo ogni minuto."
+		"SERVICE_ERROR": "MeteoSvizzera non fornisce dati. Nuovo tentativo ogni minuto.",
+		"KEY_IN_FILE": "Chiave: .apikey nella cartella del modulo",
+		"KEY_IN_CONFIG": "Chiave: apiKey in config.js"
 	},
 	"page": {
 		"title": "MeteoSvizzera sullo specchio",
@@ -63,7 +65,14 @@
 		"noInstances": "MMM-MeteoSwiss non è ancora in config.js. Aggiungerlo all’elenco «modules» e riavviare MagicMirror.",
 		"unit.updateInterval": "minuti",
 		"unit.initialLoadDelay": "secondi",
-		"unit.animationSpeed": "ms"
+		"unit.animationSpeed": "ms",
+		"signInTitle": "Accesso",
+		"keyLabel": "Chiave",
+		"keyHint": "Si trova nel file .apikey nella cartella del modulo sullo specchio, oppure come apiKey in config.js.",
+		"signIn": "Accedi",
+		"signOut": "Esci",
+		"wrongKey": "Chiave errata. Riprova.",
+		"locked": "Troppe chiavi errate. Riprova tra 10 minuti."
 	},
 	"options": {
 		"location": "Località",

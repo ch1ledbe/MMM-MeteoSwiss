@@ -6,6 +6,7 @@ const Log = require("logger");
 const { MeteoSwiss, searchLocations } = require("./lib/meteoswiss");
 const { OPTIONS, LANGUAGES, toLanguage, normalize, defaultsFor, invalidKeys } = require("./lib/options");
 const Settings = require("./lib/settings");
+const { Access, loadKey } = require("./lib/access");
 
 const MIN_INTERVAL = 5 * 60 * 1000;
 const RETRY_DELAY = 60 * 1000;
@@ -35,7 +36,8 @@ module.exports = NodeHelper.create({
 		}
 
 		// List the instances from config.js, so the web page works before a mirror connects.
-		// Before MagicMirror 2.36 there is no global.config, and the mirror registers them.
+		// MagicMirror makes config.js global on the server (2.30 to 2.35 do so implicitly). If a
+		// version ever does not, the mirror registers the instances instead.
 		const mainConfig = global.config ?? {};
 		(mainConfig.modules ?? [])
 			.filter((module) => module.module === this.name)
@@ -44,7 +46,21 @@ module.exports = NodeHelper.create({
 				this.addInstance(String(config.id ?? index + 1), { ...defaultsFor(mainConfig), ...config }, module.header);
 			});
 
+		this.setUpAccess(mainConfig);
 		this.addRoutes();
+	},
+
+	setUpAccess (mainConfig) {
+		// Only the server knows the key. Browsers receive config.js, so a key written there in
+		// plain text can be read by everybody who can open the mirror; see the README.
+		const configured = (mainConfig.modules ?? []).find((module) => module.module === this.name && module.config?.apiKey)?.config.apiKey;
+		const file = path.join(this.path, ".apikey");
+		const { key, source, created } = loadKey(configured, file);
+		this.access = new Access(key);
+		this.keySource = source;
+		if (created) Log.info(`[${this.name}] Created a key for the web page: ${this.setupUrl()}#key=${key} (stored in ${file})`);
+		else Log.info(`[${this.name}] The web page uses the key from ${source === "config" ? "apiKey in config.js" : file}`);
+		if (source === "config" && key.length < 12) Log.warn(`[${this.name}] apiKey is short and easy to guess. Use at least 12 characters.`);
 	},
 
 	stop () {
@@ -75,11 +91,20 @@ module.exports = NodeHelper.create({
 
 	socketNotificationReceived (notification, payload) {
 		if (notification !== "REGISTER") return;
-		if (!global.config) this.server = payload.server ?? {};
-		const instance = this.addInstance(payload.key, payload.config, payload.header);
+		let instance;
+		if (global.config) {
+			// The settings come from config.js. Anything that can open the socket could send
+			// other values here, so the mirror only gets to ask for its own.
+			instance = this.instances.get(String(payload.key));
+			if (!instance) return Log.warn(`[${this.name}] A mirror asked for unknown module "${payload.key}". Restart MagicMirror after editing config.js.`);
+		} else {
+			this.server = payload.server ?? {};
+			instance = this.addInstance(payload.key, payload.config, payload.header);
+		}
 		this.sendConfig(instance);
 		if (instance.data || instance.error) this.sendData(instance);
 		if (!instance.timer) this.schedule(instance, this.configOf(instance).initialLoadDelay);
+		return undefined;
 	},
 
 	sendConfig (instance) {
@@ -88,7 +113,8 @@ module.exports = NodeHelper.create({
 			key: instance.key,
 			config,
 			translations: translations[toLanguage(config.lang)].mirror,
-			setupUrl: this.setupUrl()
+			setupUrl: this.setupUrl(),
+			keySource: this.keySource
 		});
 	},
 
@@ -127,14 +153,20 @@ module.exports = NodeHelper.create({
 
 	addRoutes () {
 		const api = `/${this.name}/api`;
-		const route = (method, url, handler) => this.expressApp[method](api + url, async (request, response) => {
+		const route = (method, url, handler, open = false) => this.expressApp[method](api + url, async (request, response) => {
 			response.set("Cache-Control", "no-store");
+			if (!open) {
+				const result = this.access.check(request.get("Authorization"), request.ip ?? request.socket.remoteAddress);
+				if (result === "locked") return response.status(429).json({ error: "LOCKED" });
+				if (result !== "ok") return response.status(401).json({ error: result === "wrong" ? "WRONG_KEY" : "KEY_REQUIRED" });
+			}
 			try {
 				await handler(request, response);
 			} catch (error) {
 				Log.error(`[${this.name}] ${request.method} ${request.path}: ${error.message}`);
 				if (!response.headersSent) response.status(500).json({ error: error.code ?? "SERVICE_ERROR" });
 			}
+			return undefined;
 		});
 
 		route("get", "/state", (request, response) => {
@@ -147,7 +179,7 @@ module.exports = NodeHelper.create({
 
 		route("get", "/translations/:lang", (request, response) => {
 			response.json(translations[toLanguage(request.params.lang)]);
-		});
+		}, true); // the sign-in form needs them
 
 		route("get", "/locations", async (request, response) => {
 			const { locations } = await this.meteoSwiss.points();
